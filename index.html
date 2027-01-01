@@ -1,746 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Heavy Haul & Freight — 4-Part Trucking Simulator</title>
-  <style>
-    :root {
-      --bg: #111418;
-      --panel: #1b2028;
-      --accent: #e07a16;
-      --accent-hover: #f58d25;
-      --text: #e8ecf1;
-      --muted: #8b95a5;
-      --danger: #d94343;
-      --ok: #38a169;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-    }
-    header {
-      width: 100%;
-      background: #0b0d10;
-      padding: 12px 24px;
-      border-bottom: 2px solid var(--accent);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase; }
-    .hud {
-      display: flex;
-      gap: 18px;
-      font-size: 0.9rem;
-      background: var(--panel);
-      padding: 8px 14px;
-      border-radius: 6px;
-    }
-    .hud span strong { color: var(--accent); }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin: 16px 0 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid #2c3440;
-      padding: 10px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .stage {
-      width: 95%;
-      max-width: 960px;
-      background: var(--panel);
-      border-radius: 10px;
-      padding: 20px;
-      border: 1px solid #2c3440;
-      margin-bottom: 24px;
-    }
-    .hidden { display: none !important; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
-    .card {
-      background: #14181f;
-      padding: 14px;
-      border-radius: 8px;
-      border: 1px solid #28303d;
-    }
-    button.action {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    button.action:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: #2b3340;
-      color: var(--text);
-      border: 1px solid #3f4a5c;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      margin: 4px 4px 0 0;
-    }
-    button.secondary:hover { background: #384252; }
-    canvas {
-      width: 100%;
-      background: #1d222a;
-      border-radius: 8px;
-      border: 2px solid #2f3846;
-      display: block;
-      margin-top: 10px;
-    }
-    .log {
-      background: #0d1014;
-      color: #a9b4c4;
-      padding: 10px;
-      border-radius: 6px;
-      font-family: monospace;
-      font-size: 0.85rem;
-      min-height: 54px;
-      margin-top: 12px;
-      border-left: 3px solid var(--accent);
-    }
-    label.check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      background: #191f28;
-      margin-bottom: 6px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>369 Trucking Simulator</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; background: #12151a; color: #f0f4f8; text-align: center; }
+  header { background: #0a0c0f; padding: 12px; border-bottom: 3px solid #e67e22; }
+  h1 { margin: 0 0 8px; font-size: 20px; color: #e67e22; }
+  .stats { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+  .nav { margin: 14px 0; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .nav button { padding: 10px 14px; background: #222730; color: #ccc; border: 1px solid #3a4250; cursor: pointer; font-weight: bold; border-radius: 5px; }
+  .nav button.active { background: #e67e22; color: #fff; border-color: #e67e22; }
+  .panel { max-width: 860px; margin: 0 auto 20px; background: #1b2028; padding: 18px; border-radius: 8px; border: 1px solid #2e3642; }
+  .hide { display: none; }
+  canvas { background: #232832; border: 2px solid #3c4554; border-radius: 6px; max-width: 100%; display: block; margin: 10px auto; }
+  .btn { padding: 9px 15px; margin: 5px; background: #e67e22; color: #fff; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+  .btn-alt { padding: 9px 15px; margin: 5px; background: #2f3744; color: #fff; border: 1px solid #4a5568; border-radius: 5px; cursor: pointer; }
+  .msg { background: #0d1015; padding: 10px; margin-top: 10px; border-left: 4px solid #e67e22; font-family: monospace; text-align: left; }
+  .checks { text-align: left; max-width: 420px; margin: 10px auto; }
+  .checks label { display: block; padding: 6px; background: #14181f; margin: 5px 0; border-radius: 4px; cursor: pointer; }
+</style>
 </head>
 <body>
 
 <header>
-  <h1>RigMaster: Heavy Haul & Freight Sim</h1>
-  <div class="hud">
-    <span>Trailer: <strong id="hud-trailer">53' Dry Van Box</strong></span>
-    <span>Weight: <strong id="hud-weight">42,000 lbs</strong></span>
-    <span>Fatigue: <strong id="hud-fatigue">10%</strong></span>
-    <span>BAC / Status: <strong id="hud-status">0.00% (DOT Legal)</strong></span>
-    <span>Cash: <strong id="hud-cash">$1,200</strong></span>
+  <h1>369 DEVELOPERS — TRUCKING SIMULATOR</h1>
+  <div class="stats">
+    <span>Load: <b id="stLoad">Box Trailer</b></span>
+    <span>Weight: <b id="stWeight">40,000 lbs</b></span>
+    <span>Fatigue: <b id="stFatigue">15%</b></span>
+    <span>BAC: <b id="stBac">0.00%</b></span>
+    <span>Cash: <b id="stCash">$1,000</b></span>
   </div>
 </header>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchPart(1)">Part 1: Pre-Trip & Trailer Setup</button>
-  <button class="tab-btn" onclick="switchPart(2)">Part 2: Highway & Exhaust Sim</button>
-  <button class="tab-btn" onclick="switchPart(3)">Part 3: Rest Stop, Smokes & Bar</button>
-  <button class="tab-btn" onclick="switchPart(4)">Part 4: Loading Dock Backing</button>
+<div class="nav">
+  <button id="tab1" class="active" onclick="goPart(1)">1. Yard & Load</button>
+  <button id="tab2" onclick="goPart(2)">2. Highway & Smoke</button>
+  <button id="tab3" onclick="goPart(3)">3. Rest Stop & Bar</button>
+  <button id="tab4" onclick="goPart(4)">4. Loading Dock</button>
 </div>
 
-<!-- PART 1: PRE-TRIP & TRAILER SELECTION -->
-<section id="part-1" class="stage">
-  <h2>Part 1: Pre-Trip Inspection & Trailer Selection</h2>
-  <p>Select your trailer configuration and complete your mandatory DOT walk-around inspection before rolling out.</p>
-  <div class="grid-2">
-    <div class="card">
-      <h3>1. Choose Trailer & Freight</h3>
-      <button class="secondary" onclick="selectTrailer('box')">53' Dry Van Box Trailer (42,000 lbs)</button>
-      <button class="secondary" onclick="selectTrailer('heavy')">Lowboy Heavy Haul — Excavator (118,000 lbs)</button>
-      <p id="trailer-desc" style="color: var(--muted); font-size: 0.9rem; margin-top: 10px;">
-        Standard 53-foot enclosed box trailer. Agile handling, moderate braking distance.
-      </p>
-    </div>
-    <div class="card">
-      <h3>2. DOT Walk-Around Checklist</h3>
-      <label class="check-item"><input type="checkbox" class="insp"> Check Air Brake Pressure (120 PSI) & Glad-hands</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Inspect 18-Wheeler Tire Tread & Lug Nuts</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Verify Fifth-Wheel Kingpin Lock & Chains</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Test Diesel Exhaust Stack & Marker Lights</label>
-      <button class="action" onclick="completeInspection()">Start Engine & Hit Highway (Part 2)</button>
-    </div>
+<div id="p1" class="panel">
+  <h2>Part 1: Pre-Trip & Trailer Setup</h2>
+  <button class="btn-alt" onclick="setLoad('box')">53ft Box Trailer (40,000 lbs)</button>
+  <button class="btn-alt" onclick="setLoad('heavy')">Heavy Haul Lowboy (115,000 lbs)</button>
+  <div class="checks">
+    <label><input type="checkbox" class="dotChk"> Air Brakes & Lines Checked</label>
+    <label><input type="checkbox" class="dotChk"> Tires & Lug Nuts Tight</label>
+    <label><input type="checkbox" class="dotChk"> Kingpin & Chains Locked</label>
   </div>
-  <div class="log" id="log-1">Dispatcher: Complete your pre-trip check and pick a trailer load.</div>
-</section>
+  <button class="btn" onclick="startDrive()">Start Engine & Drive (Part 2)</button>
+  <div class="msg" id="m1">Pick a trailer and check all 3 DOT boxes.</div>
+</div>
 
-<!-- PART 2: HIGHWAY DRIVING & DIESEL SMOKE -->
-<section id="part-2" class="stage hidden">
-  <h2>Part 2: Interstate Highway Driving & Diesel Exhaust</h2>
-  <p>Controls: <strong>W / Up</strong> = Throttle (rolls diesel smoke) | <strong>S / Down</strong> = Air Brake | <strong>A / D or Left / Right</strong> = Steer | <strong>J</strong> = Jake Brake</p>
-  <canvas id="highwayCanvas" width="900" height="340"></canvas>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:8px;">
-    <div>
-      <button class="secondary" onclick="toggleJake()">Toggle Jake Brake</button>
-      <button class="action" onclick="switchPart(3)">Pull Into Roadside Rest Stop (Part 3)</button>
-    </div>
-    <span id="drive-telemetry" style="font-family: monospace; color: var(--accent);">Speed: 0 MPH | RPM: 650 | Distance: 0.0 / 5.0 mi</span>
+<div id="p2" class="panel hide">
+  <h2>Part 2: Highway Driving & Diesel Exhaust</h2>
+  <p><b>W / Up</b> = Gas (Rolls Smoke) | <b>S / Down</b> = Brake | <b>A / D</b> = Steer | <b>J</b> = Jake Brake</p>
+  <canvas id="cRoad" width="800" height="300"></canvas>
+  <div id="telem">Speed: 0 MPH | Miles: 0.0</div>
+  <button class="btn-alt" onclick="jake = !jake">Toggle Jake Brake</button>
+  <button class="btn" onclick="goPart(3)">Exit to Rest Stop (Part 3)</button>
+  <div class="msg" id="m2">Hold W or Up Arrow to accelerate.</div>
+</div>
+
+<div id="p3" class="panel hide">
+  <h2>Part 3: Roadside Rest Stop, Smoking & Bar</h2>
+  <p>Take a smoke break or grab a beer at the bar. Sleep in the cab to clear BAC to 0.00% before driving!</p>
+  <canvas id="cRest" width="800" height="150"></canvas>
+  <div>
+    <button class="btn-alt" onclick="doSmoke()">Smoke Cigarette (-10% Fatigue)</button>
+    <button class="btn-alt" onclick="doBeer()">Drink Draft Beer ($8 | +0.03% BAC)</button>
+    <button class="btn-alt" onclick="doSleep()">Sleep in Cab (Reset Fatigue & BAC)</button>
+    <button class="btn" onclick="leaveStop()">Head to Loading Dock (Part 4)</button>
   </div>
-  <div class="log" id="log-2">Engine idling. Hold W or Up Arrow to accelerate onto the interstate.</div>
-</section>
+  <div class="msg" id="m3">Parked at the roadside rest stop.</div>
+</div>
 
-<!-- PART 3: ROADSIDE REST STOP, SMOKING & BAR -->
-<section id="part-3" class="stage hidden">
-  <h2>Part 3: Roadside Truck Stop, Smoking Area & Roadhouse Bar</h2>
-  <p>Manage driver fatigue at the rest stop. Remember: DOT regulations prohibit driving with any Blood Alcohol Content (BAC > 0.00%).</p>
-  <div class="grid-2">
-    <div class="card">
-      <h3>Truck Stop Plaza & Smoking Bench</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Step out of the cab by the diesel pumps to stretch your legs and have a smoke.</p>
-      <button class="secondary" onclick="smokeCigarette()">Step Outside & Smoke Cigarette (-10% Fatigue)</button>
-      <button class="secondary" onclick="drinkCoffee()">Drink Truck Stop Black Coffee (-20% Fatigue)</button>
-      <button class="secondary" onclick="sleepCab()">Sleep 10 Hours in Sleeper Berth (Reset Fatigue & BAC to 0)</button>
-    </div>
-    <div class="card">
-      <h3>The Rusty Axle Roadhouse Bar</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Grab a cold draft beer after your shift—just make sure you sleep it off before driving!</p>
-      <button class="secondary" onclick="orderBeer()">Order Draft Beer ($8 | +0.03% BAC, -15% Fatigue)</button>
-      <button class="secondary" onclick="orderBurger()">Order Roadside Cheeseburger ($14 | -0.01% BAC)</button>
-      <button class="action" onclick="attemptLeaveRestStop()">Return to Cab & Head to Delivery Dock (Part 4)</button>
-    </div>
-  </div>
-  <canvas id="restCanvas" width="900" height="160"></canvas>
-  <div class="log" id="log-3">Parked at Mile 142 Rest Area. Diesel idling in the lot.</div>
-</section>
-
-<!-- PART 4: LOADING DOCK BACKING -->
-<section id="part-4" class="stage hidden">
-  <h2>Part 4: Articulated Trailer Backing into Loading Dock</h2>
-  <p>Reverse your articulated tractor-trailer into the highlighted <strong>LOADING BAY</strong>. Controls: <strong>W/S</strong> = Forward/Reverse | <strong>A/D</strong> = Steer Tractor.</p>
-  <canvas id="dockCanvas" width="900" height="380"></canvas>
-  <div style="margin-top:8px;">
-    <button class="secondary" onclick="resetDock()">Reset Rig Position</button>
-    <span id="dock-status" style="margin-left:12px; font-family:monospace; color:var(--accent);">Align trailer rear into the green bay and stop.</span>
-  </div>
-  <div class="log" id="log-4">Use counter-steering (turn wheel toward the direction you want the trailer to swing).</div>
-</section>
-
+<div id="p4" class="panel hide">
+  <h2>Part 4: Back Trailer Into Green Dock</h2>
+  <p><b>W</b> = Forward | <b>S</b> = Reverse | <b>A / D</b> = Steer Tractor</p>
+  <canvas id="cDock" width="800" height="320"></canvas>
+  <button class="btn-alt" onclick="initDock()">Reset Truck</button>
+  <div class="msg" id="m4">Reverse the trailer rear into the green bay and stop.</div>
+</div>
 <script>
-  // GLOBAL GAME STATE
-  const state = {
-    part: 1,
-    trailerType: 'box', // 'box' or 'heavy'
-    weight: 42000,
-    fatigue: 10,
-    bac: 0.00,
-    cash: 1200,
-    milesDriven: 0,
-    smokeParticles: []
-  };
-
-  function updateHUD() {
-    document.getElementById('hud-trailer').textContent = state.trailerType === 'box' ? "53' Dry Van Box" : "Heavy Haul Lowboy";
-    document.getElementById('hud-weight').textContent = state.weight.toLocaleString() + " lbs";
-    document.getElementById('hud-fatigue').textContent = Math.round(state.fatigue) + "%";
-    const statusEl = document.getElementById('hud-status');
-<!-- PART 1: PRE-TRIP & TRAILER SELECTION -->
-<section id="part-1" class="stage">
-  <h2>Part 1: Pre-Trip Inspection & Trailer Selection</h2>
-  <p>Select your trailer configuration and complete your mandatory DOT walk-around inspection before rolling out.</p>
-  <div class="grid-2">
-    <div class="card">
-      <h3>1. Choose Trailer & Freight</h3>
-      <button class="secondary" onclick="selectTrailer('box')">53' Dry Van Box Trailer (42,000 lbs)</button>
-      <button class="secondary" onclick="selectTrailer('heavy')">Lowboy Heavy Haul — Excavator (118,000 lbs)</button>
-      <p id="trailer-desc" style="color: var(--muted); font-size: 0.9rem; margin-top: 10px;">
-        Standard 53-foot enclosed box trailer. Agile handling, moderate braking distance.
-      </p>
-    </div>
-    <div class="card">
-      <h3>2. DOT Walk-Around Checklist</h3>
-      <label class="check-item"><input type="checkbox" class="insp"> Check Air Brake Pressure (120 PSI) & Glad-hands</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Inspect 18-Wheeler Tire Tread & Lug Nuts</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Verify Fifth-Wheel Kingpin Lock & Chains</label>
-      <label class="check-item"><input type="checkbox" class="insp"> Test Diesel Exhaust Stack & Marker Lights</label>
-      <button class="action" onclick="completeInspection()">Start Engine & Hit Highway (Part 2)</button>
-    </div>
-  </div>
-  <div class="log" id="log-1">Dispatcher: Complete your pre-trip check and pick a trailer load.</div>
-</section>
-
-<!-- PART 2: HIGHWAY DRIVING & DIESEL SMOKE -->
-<section id="part-2" class="stage hidden">
-  <h2>Part 2: Interstate Highway Driving & Diesel Exhaust</h2>
-  <p>Controls: <strong>W / Up</strong> = Throttle (rolls diesel smoke) | <strong>S / Down</strong> = Air Brake | <strong>A / D or Left / Right</strong> = Steer | <strong>J</strong> = Jake Brake</p>
-  <canvas id="highwayCanvas" width="900" height="340"></canvas>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:8px;">
-    <div>
-      <button class="secondary" onclick="toggleJake()">Toggle Jake Brake</button>
-      <button class="action" onclick="switchPart(3)">Pull Into Roadside Rest Stop (Part 3)</button>
-    </div>
-    <span id="drive-telemetry" style="font-family: monospace; color: var(--accent);">Speed: 0 MPH | RPM: 650 | Distance: 0.0 / 5.0 mi</span>
-  </div>
-  <div class="log" id="log-2">Engine idling. Hold W or Up Arrow to accelerate onto the interstate.</div>
-</section>
-
-<!-- PART 3: ROADSIDE REST STOP, SMOKING & BAR -->
-<section id="part-3" class="stage hidden">
-  <h2>Part 3: Roadside Truck Stop, Smoking Area & Roadhouse Bar</h2>
-  <p>Manage driver fatigue at the rest stop. Remember: DOT regulations prohibit driving with any Blood Alcohol Content (BAC > 0.00%).</p>
-  <div class="grid-2">
-    <div class="card">
-      <h3>Truck Stop Plaza & Smoking Bench</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Step out of the cab by the diesel pumps to stretch your legs and have a smoke.</p>
-      <button class="secondary" onclick="smokeCigarette()">Step Outside & Smoke Cigarette (-10% Fatigue)</button>
-      <button class="secondary" onclick="drinkCoffee()">Drink Truck Stop Black Coffee (-20% Fatigue)</button>
-      <button class="secondary" onclick="sleepCab()">Sleep 10 Hours in Sleeper Berth (Reset Fatigue & BAC to 0)</button>
-    </div>
-    <div class="card">
-      <h3>The Rusty Axle Roadhouse Bar</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Grab a cold draft beer after your shift—just make sure you sleep it off before driving!</p>
-      <button class="secondary" onclick="orderBeer()">Order Draft Beer ($8 | +0.03% BAC, -15% Fatigue)</button>
-      <button class="secondary" onclick="orderBurger()">Order Roadside Cheeseburger ($14 | -0.01% BAC)</button>
-      <button class="action" onclick="attemptLeaveRestStop()">Return to Cab & Head to Delivery Dock (Part 4)</button>
-    </div>
-  </div>
-  <canvas id="restCanvas" width="900" height="160"></canvas>
-  <div class="log" id="log-3">Parked at Mile 142 Rest Area. Diesel idling in the lot.</div>
-</section>
-
-<!-- PART 4: LOADING DOCK BACKING -->
-<section id="part-4" class="stage hidden">
-  <h2>Part 4: Articulated Trailer Backing into Loading Dock</h2>
-  <p>Reverse your articulated tractor-trailer into the highlighted <strong>LOADING BAY</strong>. Controls: <strong>W/S</strong> = Forward/Reverse | <strong>A/D</strong> = Steer Tractor.</p>
-  <canvas id="dockCanvas" width="900" height="380"></canvas>
-  <div style="margin-top:8px;">
-    <button class="secondary" onclick="resetDock()">Reset Rig Position</button>
-    <span id="dock-status" style="margin-left:12px; font-family:monospace; color:var(--accent);">Align trailer rear into the green bay and stop.</span>
-  </div>
-  <div class="log" id="log-4">Use counter-steering (turn wheel toward the direction you want the trailer to swing).</div>
-</section>
-<script>
-  // GLOBAL GAME STATE
-  const state = {
-    part: 1,
-    trailerType: 'box',
-    weight: 42000,
-    fatigue: 10,
-    bac: 0.00,
-    cash: 1200,
-    milesDriven: 0
-  };
-
-  function updateHUD() {
-    document.getElementById('hud-trailer').textContent = state.trailerType === 'box' ? "53' Dry Van Box" : "Heavy Haul Lowboy";
-    document.getElementById('hud-weight').textContent = state.weight.toLocaleString() + " lbs";
-    document.getElementById('hud-fatigue').textContent = Math.round(state.fatigue) + "%";
-    const statusEl = document.getElementById('hud-status');
-    statusEl.textContent = `${state.bac.toFixed(2)}% (${state.bac > 0 ? 'IMPAIRED - DO NOT DRIVE' : 'DOT Legal'})`;
-    statusEl.style.color = state.bac > 0 ? 'var(--danger)' : 'var(--ok)';
-    document.getElementById('hud-cash').textContent = "$" + state.cash;
-  }
-
-  function switchPart(partNum) {
-    if (partNum === 2 || partNum === 4) {
-      if (state.bac > 0.001) {
-        alert("DOT VIOLATION BLOCKED: Your BAC is " + state.bac.toFixed(2) + "%. Sleep in your cab at the Rest Stop (Part 3) until BAC returns to 0.00%!");
-        partNum = 3;
-      }
-    }
-    state.part = partNum;
-    document.querySelectorAll('.stage').forEach(el => el.classList.add('hidden'));
-    document.getElementById('part-' + partNum).classList.remove('hidden');
-    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-      btn.classList.toggle('active', idx + 1 === partNum);
-    });
-    if (partNum === 4) resetDock();
-  }
-
-  // PART 1 LOGIC
-  function selectTrailer(type) {
-    state.trailerType = type;
-    if (type === 'box') {
-      state.weight = 42000;
-      document.getElementById('trailer-desc').textContent = "Standard 53-foot enclosed box trailer. Agile handling, moderate braking distance.";
-      document.getElementById('log-1').textContent = "Hitched to 53' Dry Van Box Trailer (42,000 lbs).";
-    } else {
-      state.weight = 118000;
-      document.getElementById('trailer-desc').textContent = "Multi-axle Heavy Haul Lowboy carrying a 75,000 lb excavator. Slow acceleration, heavy braking inertia.";
-      document.getElementById('log-1').textContent = "Hitched to Oversize Heavy Haul Lowboy (118,000 lbs). Wide load banners attached.";
-    }
-    updateHUD();
-  }
-
-  function completeInspection() {
-    const checks = document.querySelectorAll('.insp');
-    const allChecked = Array.from(checks).every(c => c.checked);
-    if (!allChecked) {
-      document.getElementById('log-1').textContent = "DOT Warning: Check all 4 inspection boxes before departing!";
-      return;
-    }
-    document.getElementById('log-1').textContent = "Pre-trip passed! Rolling onto I-80...";
-    switchPart(2);
-  }
-
-  // PART 2: HIGHWAY DRIVING & DIESEL SMOKE SIMULATION
-  const hCanvas = document.getElementById('highwayCanvas');
-  const hCtx = hCanvas.getContext('2d');
+  let curPart = 1;
+  let loadType = 'box';
+  let weight = 40000;
+  let fatigue = 15;
+  let bac = 0.00;
+  let cash = 1000;
+  let miles = 0;
   const keys = {};
+
   window.addEventListener('keydown', e => {
     keys[e.key.toLowerCase()] = true;
-    if (e.key.toLowerCase() === 'j' && state.part === 2) toggleJake();
+    if (e.key.toLowerCase() === 'j' && curPart === 2) jake = !jake;
   });
-  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-  const highway = {
-    speed: 0,
-    rpm: 650,
-    truckY: 210,
-    roadOffset: 0,
-    jakeBrake: false,
-    traffic: [
-      { x: 600, y: 145, speed: 42, color: '#3b82f6' },
-      { x: 950, y: 215, speed: 48, color: '#eab308' }
-    ],
-    exhaust: []
-  };
-
-  function toggleJake() {
-    highway.jakeBrake = !highway.jakeBrake;
-    document.getElementById('log-2').textContent = highway.jakeBrake
-      ? "Jake Brake ENGAGED: Engine compression slowing rig down."
-      : "Jake Brake OFF.";
+  function syncHUD() {
+    document.getElementById('stLoad').textContent = loadType === 'box' ? 'Box Trailer' : 'Heavy Haul';
+    document.getElementById('stWeight').textContent = weight.toLocaleString() + ' lbs';
+    document.getElementById('stFatigue').textContent = Math.round(fatigue) + '%';
+    document.getElementById('stBac').textContent = bac.toFixed(2) + '%';
+    document.getElementById('stCash').textContent = '$' + cash;
   }
 
-  function loopHighway() {
-    requestAnimationFrame(loopHighway);
-    if (state.part !== 2) return;
-
-    const massFactor = state.trailerType === 'heavy' ? 0.55 : 1.0;
-    const maxSpeed = state.trailerType === 'heavy' ? 58 : 70;
-
-    if (keys['w'] || keys['arrowup']) {
-      highway.speed = Math.min(maxSpeed, highway.speed + 0.22 * massFactor);
-      highway.rpm = Math.min(2100, highway.rpm + 25);
-      for (let i = 0; i < (state.trailerType === 'heavy' ? 3 : 2); i++) {
-        highway.exhaust.push({
-          x: 235,
-          y: 158 + (highway.truckY - 210),
-          vx: -3 - Math.random() * 2,
-          vy: -1.5 - Math.random(),
-          size: 6 + Math.random() * 6,
-          alpha: 0.75
-        });
-      }
-    } else {
-      highway.rpm = Math.max(650, highway.rpm - 20);
-      highway.speed = Math.max(0, highway.speed - (highway.jakeBrake ? 0.35 : 0.06));
+  function goPart(n) {
+    if ((n === 2 || n === 4) && bac > 0) {
+      alert('DOT BLOCK: BAC is ' + bac.toFixed(2) + '%. Sleep in your cab at Part 3 first!');
+      n = 3;
     }
-
-    if (keys['s'] || keys['arrowdown']) {
-      highway.speed = Math.max(0, highway.speed - 0.45 * massFactor);
+    curPart = n;
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('p' + i).classList.toggle('hide', i !== n);
+      document.getElementById('tab' + i).classList.toggle('active', i === n);
     }
-    if ((keys['a'] || keys['arrowleft']) && highway.speed > 1) {
-      highway.truckY = Math.max(130, highway.truckY - 2.2);
-    }
-    if ((keys['d'] || keys['arrowright']) && highway.speed > 1) {
-      highway.truckY = Math.min(255, highway.truckY + 2.2);
-    }
-
-    state.milesDriven += (highway.speed / 3600);
-    state.fatigue = Math.min(100, state.fatigue + highway.speed * 0.00012);
-    if (Math.random() < 0.1) updateHUD();
-
-    document.getElementById('drive-telemetry').textContent =
-      `Speed: ${Math.round(highway.speed)} MPH | RPM: ${Math.round(highway.rpm)} | Distance: ${state.milesDriven.toFixed(2)} / 5.00 mi`;
-
-    hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
-    hCtx.fillStyle = '#182232';
-    hCtx.fillRect(0, 0, 900, 110);
-    hCtx.fillStyle = '#262930';
-    hCtx.fillRect(0, 110, 900, 190);
-    hCtx.fillStyle = '#3b3228';
-    hCtx.fillRect(0, 300, 900, 40);
-
-    highway.roadOffset = (highway.roadOffset - highway.speed * 0.35) % 80;
-    hCtx.strokeStyle = '#d4af37';
-    hCtx.lineWidth = 4;
-    hCtx.setLineDash([40, 40]);
-    hCtx.lineDashOffset = -highway.roadOffset;
-    hCtx.beginPath();
-    hCtx.moveTo(0, 200);
-    hCtx.lineTo(900, 200);
-    hCtx.stroke();
-    hCtx.setLineDash([]);
-
-    highway.traffic.forEach(car => {
-      car.x -= (highway.speed - car.speed) * 0.25;
-      if (car.x < -100) car.x = 980;
-      if (car.x > 1050) car.x = -80;
-      hCtx.fillStyle = car.color;
-      hCtx.fillRect(car.x, car.y, 54, 24);
-      if (Math.abs(car.x - 180) < 90 && Math.abs(car.y - highway.truckY) < 28) {
-        highway.speed = 5;
-        document.getElementById('log-2').textContent = "WARNING: Traffic side-swipe! Watch your lane clearance.";
-      }
-    });
-
-    const ty = highway.truckY;
-    if (state.trailerType === 'box') {
-      hCtx.fillStyle = '#e2e8f0';
-      hCtx.fillRect(30, ty - 28, 165, 44);
-      hCtx.fillStyle = '#cbd5e1';
-      hCtx.fillRect(35, ty - 23, 155, 10);
-    } else {
-      hCtx.fillStyle = '#d97706';
-      hCtx.fillRect(25, ty + 4, 175, 12);
-      hCtx.fillStyle = '#eab308';
-      hCtx.fillRect(65, ty - 22, 75, 26);
-      hCtx.strokeStyle = '#eab308';
-      hCtx.lineWidth = 6;
-      hCtx.beginPath();
-      hCtx.moveTo(135, ty - 14);
-      hCtx.lineTo(175, ty - 34);
-      hCtx.lineTo(190, ty - 10);
-      hCtx.stroke();
-    }
-
-    hCtx.fillStyle = '#dc2626';
-    hCtx.fillRect(195, ty - 24, 58, 40);
-    hCtx.fillStyle = '#93c5fd';
-    hCtx.fillRect(232, ty - 18, 18, 16);
-    hCtx.fillStyle = '#94a3b8';
-    hCtx.fillRect(232, ty - 42, 6, 20);
-
-    hCtx.fillStyle = '#0f172a';
-    [48, 72, 175, 205, 238].forEach(wx => {
-      hCtx.beginPath();
-      hCtx.arc(wx, ty + 18, 9, 0, Math.PI * 2);
-      hCtx.fill();
-    });
-
-    for (let i = highway.exhaust.length - 1; i >= 0; i--) {
-      const p = highway.exhaust[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.size += 0.35;
-      p.alpha -= 0.015;
-      if (p.alpha <= 0) {
-        highway.exhaust.splice(i, 1);
-        continue;
-      }
-      hCtx.fillStyle = `rgba(55, 60, 68, ${p.alpha})`;
-      hCtx.beginPath();
-      hCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      hCtx.fill();
-    }
-  }
-  loopHighway();
-  // PART 3: REST STOP, SMOKING & BAR LOGIC
-  const rCanvas = document.getElementById('restCanvas');
-  const rCtx = rCanvas.getContext('2d');
-  let cigaretteSmoke = [];
-
-  function smokeCigarette() {
-    state.fatigue = Math.max(0, state.fatigue - 10);
-    document.getElementById('log-3').textContent = "Stepped out to the designated smoking bench by the diesel pumps. Took a 10-minute smoke break (-10% fatigue).";
-    for (let i = 0; i < 18; i++) {
-      cigaretteSmoke.push({
-        x: 310 + Math.random() * 10,
-        y: 105,
-        vx: (Math.random() - 0.3) * 0.8,
-        vy: -0.6 - Math.random() * 0.8,
-        alpha: 0.85,
-        r: 3
-      });
-    }
-    updateHUD();
+    if (n === 4) initDock();
   }
 
-  function drinkCoffee() {
-    if (state.cash < 4) return;
-    state.cash -= 4;
-    state.fatigue = Math.max(0, state.fatigue - 20);
-    document.getElementById('log-3').textContent = "Grabbed a hot black coffee at the truck stop counter ($4). Fatigue reduced by 20%.";
-    updateHUD();
+  function setLoad(t) {
+    loadType = t;
+    weight = t === 'box' ? 40000 : 115000;
+    document.getElementById('m1').textContent = 'Selected: ' + (t === 'box' ? '53ft Dry Van Box' : 'Oversize Heavy Haul Lowboy');
+    syncHUD();
   }
 
-  function orderBeer() {
-    if (state.cash < 8) return;
-    state.cash -= 8;
-    state.bac = +(state.bac + 0.03).toFixed(2);
-    state.fatigue = Math.max(0, state.fatigue - 15);
-    document.getElementById('log-3').textContent =
-      `Ordered a cold draft beer at The Rusty Axle Bar ($8). Current BAC: ${state.bac.toFixed(2)}%. You MUST sleep in your cab before driving!`;
-    updateHUD();
-  }
-
-  function orderBurger() {
-    if (state.cash < 14) return;
-    state.cash -= 14;
-    state.bac = Math.max(0, +(state.bac - 0.01).toFixed(2));
-    state.fatigue = Math.max(0, state.fatigue - 10);
-    document.getElementById('log-3').textContent = "Ate a hot roadside cheeseburger ($14). Feeling steady.";
-    updateHUD();
-  }
-
-  function sleepCab() {
-    state.fatigue = 0;
-    state.bac = 0.00;
-    document.getElementById('log-3').textContent = "Completed 10-hour DOT sleeper berth rest. Fatigue is 0% and BAC is 0.00% — cleared to drive!";
-    updateHUD();
-  }
-
-  function attemptLeaveRestStop() {
-    if (state.bac > 0) {
-      document.getElementById('log-3').textContent =
-        `DOT BREATHALYZER ALERT: You cannot operate a commercial vehicle with ${state.bac.toFixed(2)}% BAC. Click 'Sleep 10 Hours in Sleeper Berth' first!`;
+  function startDrive() {
+    const allOk = Array.from(document.querySelectorAll('.dotChk')).every(c => c.checked);
+    if (!allOk) {
+      document.getElementById('m1').textContent = 'Check all 3 DOT boxes before starting!';
       return;
     }
-    switchPart(4);
+    goPart(2);
   }
 
-  function loopRestStop() {
-    requestAnimationFrame(loopRestStop);
-    if (state.part !== 3) return;
-    rCtx.clearRect(0, 0, 900, 160);
-    rCtx.fillStyle = '#12161d';
-    rCtx.fillRect(0, 0, 900, 160);
-    rCtx.fillStyle = '#1e2530';
-    rCtx.fillRect(520, 25, 260, 115);
-    rCtx.strokeStyle = '#f59e0b';
-    rCtx.lineWidth = 2;
-    rCtx.strokeRect(545, 38, 210, 32);
-    rCtx.fillStyle = '#fbbf24';
-    rCtx.font = 'bold 14px sans-serif';
-    rCtx.fillText("RUSTY AXLE BAR & GRILL", 562, 59);
+  // PART 2: HIGHWAY
+  const cRoad = document.getElementById('cRoad');
+  const ctxR = cRoad.getContext('2d');
+  let spd = 0, truckY = 180, lineX = 0, jake = false;
+  const smoke = [];
+  const cars = [{ x: 550, y: 110, s: 40 }, { x: 850, y: 190, s: 46 }];
 
-    rCtx.fillStyle = '#64748b';
-    rCtx.fillRect(280, 118, 60, 12);
-    rCtx.fillStyle = '#e2e8f0';
-    rCtx.beginPath();
-    rCtx.arc(305, 95, 7, 0, Math.PI * 2);
-    rCtx.fill();
-    rCtx.fillRect(300, 103, 10, 22);
+  function runRoad() {
+    requestAnimationFrame(runRoad);
+    if (curPart !== 2) return;
 
-    rCtx.fillStyle = '#ef4444';
-    rCtx.fillRect(313, 105, 3, 2);
-    for (let i = cigaretteSmoke.length - 1; i >= 0; i--) {
-      const s = cigaretteSmoke[i];
-      s.x += s.vx;
-      s.y += s.vy;
-      s.r += 0.12;
-      s.alpha -= 0.012;
-      if (s.alpha <= 0) { cigaretteSmoke.splice(i, 1); continue; }
-      rCtx.fillStyle = `rgba(203, 213, 225, ${s.alpha})`;
-      rCtx.beginPath();
-      rCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      rCtx.fill();
+    const power = loadType === 'heavy' ? 0.14 : 0.25;
+    const topSpd = loadType === 'heavy' ? 56 : 70;
+
+    if (keys['w'] || keys['arrowup']) {
+      spd = Math.min(topSpd, spd + power);
+      smoke.push({ x: 215, y: truckY - 32, vx: -3.5, vy: -1.4, r: 6, a: 0.8 });
+    } else {
+      spd = Math.max(0, spd - (jake ? 0.35 : 0.06));
+    }
+    if (keys['s'] || keys['arrowdown']) spd = Math.max(0, spd - 0.45);
+    if ((keys['a'] || keys['arrowleft']) && spd > 1) truckY = Math.max(95, truckY - 2.3);
+    if ((keys['d'] || keys['arrowright']) && spd > 1) truckY = Math.min(235, truckY + 2.3);
+
+    miles += spd / 3600;
+    fatigue = Math.min(100, fatigue + spd * 0.00015);
+    document.getElementById('telem').textContent = `Speed: ${Math.round(spd)} MPH | Miles: ${miles.toFixed(2)} | Jake: ${jake ? 'ON' : 'OFF'}`;
+    if (Math.random() < 0.08) syncHUD();
+
+    ctxR.clearRect(0, 0, 800, 300);
+    ctxR.fillStyle = '#192230'; ctxR.fillRect(0, 0, 800, 80);
+    ctxR.fillStyle = '#2d323b'; ctxR.fillRect(0, 80, 800, 190);
+    ctxR.fillStyle = '#3d3326'; ctxR.fillRect(0, 270, 800, 30);
+
+    lineX = (lineX - spd * 0.35) % 80;
+    ctxR.strokeStyle = '#f1c40f'; ctxR.lineWidth = 4;
+    ctxR.setLineDash([40, 40]); ctxR.lineDashOffset = -lineX;
+    ctxR.beginPath(); ctxR.moveTo(0, 175); ctxR.lineTo(800, 175); ctxR.stroke();
+    ctxR.setLineDash([]);
+
+    cars.forEach(c => {
+      c.x -= (spd - c.s) * 0.25;
+      if (c.x < -80) c.x = 860;
+      if (c.x > 900) c.x = -60;
+      ctxR.fillStyle = '#3498db'; ctxR.fillRect(c.x, c.y, 50, 22);
+      if (Math.abs(c.x - 160) < 85 && Math.abs(c.y - truckY) < 25) {
+        spd = 5;
+        document.getElementById('m2').textContent = 'Side-swiped traffic! Watch your lane.';
+      }
+    });
+
+    ctxR.fillStyle = loadType === 'box' ? '#ecf0f1' : '#e67e22';
+    ctxR.fillRect(30, loadType === 'box' ? truckY - 24 : truckY + 2, 145, loadType === 'box' ? 38 : 12);
+    if (loadType === 'heavy') {
+      ctxR.fillStyle = '#f1c40f'; ctxR.fillRect(65, truckY - 20, 70, 22);
+    }
+    ctxR.fillStyle = '#e74c3c'; ctxR.fillRect(180, truckY - 20, 50, 34);
+    ctxR.fillStyle = '#95a5a6'; ctxR.fillRect(212, truckY - 36, 5, 16);
+
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const p = smoke[i];
+      p.x += p.vx; p.y += p.vy; p.r += 0.3; p.a -= 0.018;
+      if (p.a <= 0) { smoke.splice(i, 1); continue; }
+      ctxR.fillStyle = `rgba(60,65,75,${p.a})`;
+      ctxR.beginPath(); ctxR.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctxR.fill();
     }
   }
-  loopRestStop();
+  runRoad();
+  // PART 3: REST STOP & BAR
+  const cRest = document.getElementById('cRest');
+  const ctxS = cRest.getContext('2d');
+  const cigSmoke = [];
 
-  // PART 4: ARTICULATED LOADING DOCK BACKING
-  const dCanvas = document.getElementById('dockCanvas');
-  const dCtx = dCanvas.getContext('2d');
-  const rig = {
-    x: 240,
-    y: 120,
-    angle: 0,
-    trailerAngle: 0,
-    speed: 0,
-    steer: 0,
-    delivered: false
-  };
-
-  function resetDock() {
-    rig.x = 240;
-    rig.y = 110;
-    rig.angle = 0;
-    rig.trailerAngle = 0;
-    rig.speed = 0;
-    rig.steer = 0;
-    rig.delivered = false;
-    document.getElementById('dock-status').textContent = "Reverse trailer into the green Loading Bay.";
+  function doSmoke() {
+    fatigue = Math.max(0, fatigue - 10);
+    document.getElementById('m3').textContent = 'Smoked a cigarette by the rest stop bench (-10% fatigue).';
+    for (let i = 0; i < 15; i++) {
+      cigSmoke.push({ x: 265, y: 95, vx: (Math.random() - 0.3), vy: -0.8 - Math.random() * 0.6, a: 0.9, r: 3 });
+    }
+    syncHUD();
   }
 
-  function loopDock() {
-    requestAnimationFrame(loopDock);
-    if (state.part !== 4) return;
+  function doBeer() {
+    if (cash < 8) return;
+    cash -= 8;
+    bac = +(bac + 0.03).toFixed(2);
+    document.getElementById('m3').textContent = `Drank a cold beer at the Roadhouse Bar ($8). BAC is ${bac.toFixed(2)}%. Sleep in cab before driving!`;
+    syncHUD();
+  }
 
-    if (!rig.delivered) {
-      if (keys['w'] || keys['arrowup']) rig.speed = Math.min(2.2, rig.speed + 0.08);
-      else if (keys['s'] || keys['arrowdown']) rig.speed = Math.max(-1.8, rig.speed - 0.08);
-      else rig.speed *= 0.92;
+  function doSleep() {
+    fatigue = 0;
+    bac = 0.00;
+    document.getElementById('m3').textContent = 'Slept 10 hours in sleeper berth. Fatigue 0%, BAC 0.00%. Ready to drive!';
+    syncHUD();
+  }
 
-      if (keys['a'] || keys['arrowleft']) rig.steer = -0.045;
-      else if (keys['d'] || keys['arrowright']) rig.steer = 0.045;
-      else rig.steer = 0;
+  function leaveStop() {
+    if (bac > 0) {
+      document.getElementById('m3').textContent = 'Cannot drive with BAC > 0.00%! Click Sleep in Cab first.';
+      return;
+    }
+    goPart(4);
+  }
 
-      if (Math.abs(rig.speed) > 0.05) {
-        rig.angle += rig.steer * (rig.speed > 0 ? 1 : -1);
-        rig.x += Math.cos(rig.angle) * rig.speed;
-        rig.y += Math.sin(rig.angle) * rig.speed;
+  function runRest() {
+    requestAnimationFrame(runRest);
+    if (curPart !== 3) return;
+    ctxS.clearRect(0, 0, 800, 150);
+    ctxS.fillStyle = '#141920'; ctxS.fillRect(0, 0, 800, 150);
+    ctxS.fillStyle = '#222b38'; ctxS.fillRect(460, 20, 240, 110);
+    ctxS.strokeStyle = '#f39c12'; ctxS.strokeRect(480, 35, 200, 30);
+    ctxS.fillStyle = '#f1c40f'; ctxS.font = 'bold 14px Arial';
+    ctxS.fillText('369 ROADHOUSE BAR', 505, 55);
 
-        const diff = rig.angle - rig.trailerAngle;
-        rig.trailerAngle += Math.sin(diff) * (rig.speed * 0.022);
+    ctxS.fillStyle = '#ecf0f1';
+    ctxS.beginPath(); ctxS.arc(255, 85, 7, 0, Math.PI * 2); ctxS.fill();
+    ctxS.fillRect(250, 93, 10, 24);
+    ctxS.fillStyle = '#e74c3c'; ctxS.fillRect(262, 95, 4, 2);
+
+    for (let i = cigSmoke.length - 1; i >= 0; i--) {
+      const s = cigSmoke[i];
+      s.x += s.vx; s.y += s.vy; s.r += 0.1; s.a -= 0.015;
+      if (s.a <= 0) { cigSmoke.splice(i, 1); continue; }
+      ctxS.fillStyle = `rgba(220,225,235,${s.a})`;
+      ctxS.beginPath(); ctxS.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctxS.fill();
+    }
+  }
+  runRest();
+
+  // PART 4: LOADING DOCK
+  const cDock = document.getElementById('cDock');
+  const ctxD = cDock.getContext('2d');
+  let rig = { x: 220, y: 100, a: 0, ta: 0, v: 0, done: false };
+
+  function initDock() {
+    rig = { x: 220, y: 100, a: 0, ta: 0, v: 0, done: false };
+    document.getElementById('m4').textContent = 'Reverse the trailer rear into the green bay and stop.';
+  }
+
+  function runDock() {
+    requestAnimationFrame(runDock);
+    if (curPart !== 4) return;
+
+    if (!rig.done) {
+      if (keys['w'] || keys['arrowup']) rig.v = Math.min(2, rig.v + 0.08);
+      else if (keys['s'] || keys['arrowdown']) rig.v = Math.max(-1.6, rig.v - 0.08);
+      else rig.v *= 0.9;
+
+      let st = 0;
+      if (keys['a'] || keys['arrowleft']) st = -0.045;
+      if (keys['d'] || keys['arrowright']) st = 0.045;
+
+      if (Math.abs(rig.v) > 0.05) {
+        rig.a += st * (rig.v > 0 ? 1 : -1);
+        rig.x += Math.cos(rig.a) * rig.v;
+        rig.y += Math.sin(rig.a) * rig.v;
+        rig.ta += Math.sin(rig.a - rig.ta) * (rig.v * 0.022);
       }
     }
 
-    dCtx.clearRect(0, 0, 900, 380);
-    dCtx.fillStyle = '#252a34';
-    dCtx.fillRect(0, 0, 900, 380);
+    ctxD.clearRect(0, 0, 800, 320);
+    ctxD.fillStyle = '#242933'; ctxD.fillRect(0, 0, 800, 320);
+    ctxD.fillStyle = '#34495e'; ctxD.fillRect(680, 15, 100, 290);
 
-    dCtx.fillStyle = '#334155';
-    dCtx.fillRect(760, 20, 120, 340);
+    const bay = { x: 570, y: 185, w: 110, h: 50 };
+    ctxD.fillStyle = 'rgba(46, 204, 113, 0.25)'; ctxD.fillRect(bay.x, bay.y, bay.w, bay.h);
+    ctxD.strokeStyle = '#2ecc71'; ctxD.lineWidth = 3; ctxD.strokeRect(bay.x, bay.y, bay.w, bay.h);
+    ctxD.fillStyle = '#2ecc71'; ctxD.font = 'bold 12px Arial'; ctxD.fillText('DOCK BAY', bay.x + 22, bay.y + 30);
 
-    const bay = { x: 650, y: 210, w: 110, h: 52 };
-    dCtx.fillStyle = 'rgba(56, 161, 105, 0.25)';
-    dCtx.fillRect(bay.x, bay.y, bay.w, bay.h);
-    dCtx.strokeStyle = '#38a169';
-    dCtx.lineWidth = 3;
-    dCtx.strokeRect(bay.x, bay.y, bay.w, bay.h);
-    dCtx.fillStyle = '#68d391';
-    dCtx.font = 'bold 12px sans-serif';
-    dCtx.fillText("DOCK BAY 4", bay.x + 18, bay.y + 30);
+    const tLen = loadType === 'heavy' ? 115 : 95;
+    const rx = rig.x - Math.cos(rig.ta) * tLen;
+    const ry = rig.y - Math.sin(rig.ta) * tLen;
 
-    const trailerLen = state.trailerType === 'heavy' ? 125 : 105;
-    const rearX = rig.x - Math.cos(rig.trailerAngle) * trailerLen;
-    const rearY = rig.y - Math.sin(rig.trailerAngle) * trailerLen;
+    ctxD.save(); ctxD.translate(rig.x, rig.y); ctxD.rotate(rig.ta);
+    ctxD.fillStyle = loadType === 'heavy' ? '#e67e22' : '#ecf0f1';
+    ctxD.fillRect(-tLen, -13, tLen, 26); ctxD.restore();
 
-    dCtx.save();
-    dCtx.translate(rig.x, rig.y);
-    dCtx.rotate(rig.trailerAngle);
-    dCtx.fillStyle = state.trailerType === 'heavy' ? '#d97706' : '#e2e8f0';
-    dCtx.fillRect(-trailerLen, -14, trailerLen, 28);
-    dCtx.restore();
+    ctxD.save(); ctxD.translate(rig.x, rig.y); ctxD.rotate(rig.a);
+    ctxD.fillStyle = '#e74c3c'; ctxD.fillRect(-8, -12, 42, 24); ctxD.restore();
 
-    dCtx.save();
-    dCtx.translate(rig.x, rig.y);
-    dCtx.rotate(rig.angle);
-    dCtx.fillStyle = '#dc2626';
-    dCtx.fillRect(-10, -13, 46, 26);
-    dCtx.restore();
-
-    if (!rig.delivered && rearX > bay.x + 40 && rearY > bay.y && rearY < bay.y + bay.h && Math.abs(rig.speed) < 0.15) {
-      rig.delivered = true;
-      const payout = state.trailerType === 'heavy' ? 1850 : 950;
-      state.cash += payout;
-      updateHUD();
-      document.getElementById('dock-status').textContent = `DELIVERED! Earned $${payout}.`;
-      document.getElementById('log-4').textContent =
-        `Load backed into Dock Bay 4 cleanly! Earned $${payout} freight payout.`;
+    if (!rig.done && rx > bay.x + 35 && ry > bay.y && ry < bay.y + bay.h && Math.abs(rig.v) < 0.15) {
+      rig.done = true;
+      const pay = loadType === 'heavy' ? 1800 : 900;
+      cash += pay;
+      syncHUD();
+      document.getElementById('m4').textContent = `DELIVERED! Earned $${pay} payout.`;
     }
   }
-  loopDock();
+  runDock();
 </script>
 </body>
 </html>
